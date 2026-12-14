@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Submission Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Assignment Submission Portal</h1>
+            <p>COMSATS University Islamabad, Attock Campus</p>
+        </header>
+
+        {% if error_message %}
+        <div class="alert error">{{ error_message|e }}</div>
+        {% endif %}
+
+        {% if success_message %}
+        <div class="alert success">{{ success_message|e }}</div>
+        {% endif %}
+
+        <section class="form-panel">
+            <form method="POST" action="/">
+                <div class="field-group">
+                    <label for="student_name">Student Name</label>
+                    <input id="student_name" name="student_name" type="text" value="{{ form.student_name|e if form and form.student_name else '' }}" required>
+                </div>
+
+                <div class="field-group">
+                    <label for="registration_number">Registration Number</label>
+                    <input id="registration_number" name="registration_number" type="text" value="{{ form.registration_number|e if form and form.registration_number else '' }}" required>
+                </div>
+
+                <div class="field-group">
+                    <label for="assignment_title">Assignment Title</label>
+                    <input id="assignment_title" name="assignment_title" type="text" value="{{ form.assignment_title|e if form and form.assignment_title else '' }}" required>
+                </div>
+
+                <div class="field-group">
+                    <label for="submission_url">Submission URL</label>
+                    <input id="submission_url" name="submission_url" type="url" value="{{ form.submission_url|e if form and form.submission_url else '' }}" required>
+                </div>
+
+                <button type="submit">Submit Assignment</button>
+            </form>
+        </section>
+
+        <section class="table-panel">
+            <h2>Submitted Assignments</h2>
+            {% if submissions %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Registration</th>
+                            <th>Assignment</th>
+                            <th>Submission URL</th>
+                            <th>Submitted At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for submission in submissions %}
+                        <tr>
+                            <td>{{ submission.student_name|e }}</td>
+                            <td>{{ submission.registration_number|e }}</td>
+                            <td>{{ submission.assignment_title|e }}</td>
+                            <td><a href="{{ submission.submission_url|e }}" target="_blank" rel="noopener noreferrer">{{ submission.submission_url|e }}</a></td>
+                            <td>{{ submission.created_at|e }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No submissions yet.</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

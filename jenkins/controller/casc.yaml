@@ -1,0 +1,61 @@
+# Jenkins Configuration as Code - applied every time the Controller starts.
+jenkins:
+  systemMessage: "${REG} - Jenkins Controller (builds run on the Agent only)"
+  numExecutors: 0            # built-in node has ZERO executors: Controller never builds
+  mode: EXCLUSIVE
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: "${REG}-linux"
+        labelString: "linux ${REG}-linux"
+        numExecutors: 2
+        remoteFS: "/home/jenkins/agent"
+        mode: EXCLUSIVE
+        retentionStrategy: "always"
+        launcher:
+          inbound:
+            webSocket: true
+            workDirSettings:
+              disabled: false
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: "report-auth-token"
+              description: "Bearer token for the local report receiver"
+              secret: "${REPORT_AUTH_TOKEN}"
+
+jobs:
+  - script: >
+      pipelineJob('${REG}-assignment-pipeline') {
+        description('CI pipeline for the Assignment Submission Portal')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${GIT_REPO_URL}') }
+                branch('*/${GIT_BRANCH}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        triggers { scm('H/2 * * * *') }
+      }
