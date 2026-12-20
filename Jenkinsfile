@@ -1,7 +1,7 @@
 // Jenkins declarative pipeline - runs on the Jenkins AGENT, never on the Controller.
 // NOTE: `jenkins/setup.py` replaces sp23-bcs-020 below with your registration number.
 pipeline {
-    agent { label 'sp23-bcs-020-linux' }
+    agent { label 'fa23-bai-057-linux' }
 
     triggers {
         // Automatic triggering: poll GitHub every ~2 minutes (alternative to a webhook).
