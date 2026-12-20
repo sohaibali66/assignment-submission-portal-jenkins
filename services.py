@@ -5,7 +5,7 @@ def validate_submission(form_data):
     errors = {}
     required_fields = {
         "student_name": "Student name is required.",
-        "registration_number": "Registration number is required.",
+        # DEFECT: registration number check removed on purpose
         "assignment_title": "Assignment title is required.",
         "submission_url": "Submission URL is required.",
     }
