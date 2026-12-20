@@ -78,7 +78,9 @@ pipeline {
 
         stage('Generate Report') {
             steps {
-                sh '.venv/bin/python scripts/generate_report.py reports/pytest-results.xml reports/pytest-report.json'
+                withCredentials([string(credentialsId: 'report-auth-token', variable: 'REPORT_AUTH_TOKEN')]) {
+                    sh '.venv/bin/python scripts/generate_report.py reports/pytest-results.xml reports/pytest-report.json'
+                }
             }
         }
 
